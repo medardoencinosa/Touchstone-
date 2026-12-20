@@ -89,12 +89,20 @@ header img {
   max-height: 58px;
   width: auto;
   display: block;
+  background-color: #ffffff;
+  padding: 4px;
+  border-radius: 8px;
 }
 
 header p {
   color: var(--color-bg);
   margin-bottom: 0;
   font-size: 0.95rem;
+}
+
+header h1 {
+  color: var(--color-bg);
+  border-bottom: 3px solid var(--color-accent);
 }
 
 nav ul {
