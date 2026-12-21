@@ -309,4 +309,40 @@ footer a:hover {
   padding: 0.15rem 0.5rem;
   cursor: pointer;
 }
+   fieldset {
+  border: 1px solid #c9b9a6;
+  padding: 1rem 1.25rem;
+  margin-bottom: 1.25rem;
+}
+
+form label {
+  display: block !important;
+  width: 100%;
+  margin-top: 0.9rem;
+  margin-bottom: 0.3rem;
+  font-weight: bold;
+  white-space: normal;
+}
+
+form input,
+form select,
+form textarea {
+  display: block !important;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.nsb-order-summary {
+  background: #fdf8f2;
+  border: 1px solid #d97706;
+  border-radius: 6px;
+  padding: 0.9rem 1rem;
+  margin: 0.75rem 0 1rem;
+}
+
+.nsb-order-summary ul {
+  margin: 0.4rem 0 0.6rem 1.2rem;
+  padding: 0;
+}
 }
