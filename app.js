@@ -12,9 +12,12 @@ const MENU_ITEMS = [
   { id: "pain-chocolat", name: "Dark Chocolate Pain au Chocolat", category: "pastries", price: 4.75 },
   { id: "cardamom-bun", name: "Cardamom Morning Bun", category: "pastries", price: 4.5 },
   { id: "berry-danish", name: "Seasonal Berry Danish", category: "pastries", price: 5.0 },
-  { id: "cake-6", name: "6-Inch Round Layer Cake", category: "cakes", price: 38.0 },
-  { id: "cake-9", name: "9-Inch Round Layer Cake", category: "cakes", price: 55.0 },
-  { id: "pastry-box", name: "Commuter Pastry Box (10)", category: "cakes", price: 36.0 }
+  { id: "cake-6-classic", name: "6-Inch Round Layer Cake (Classic)", category: "cakes", price: 38.0 },
+  { id: "cake-6-custom", name: "6-Inch Round Layer Cake (Custom)", category: "cakes", price: 48.0 },
+  { id: "cake-9-classic", name: "9-Inch Round Layer Cake (Classic)", category: "cakes", price: 55.0 },
+  { id: "cake-9-custom", name: "9-Inch Round Layer Cake (Custom)", category: "cakes", price: 70.0 },
+  { id: "pastry-box-classic", name: "Commuter Pastry Box (Classic)", category: "cakes", price: 36.0 },
+  { id: "pastry-box-deluxe", name: "Commuter Pastry Box (Deluxe)", category: "cakes", price: 45.0 }
 ];
 
 const MENU_BY_ID = Object.fromEntries(MENU_ITEMS.map((item) => [item.id, item]));
