@@ -233,8 +233,32 @@ function initContactForm() {
 
   const basket = loadJSON(STORAGE_KEYS.basket, {});
   const summary = getBasketSummary(basket);
-  if (summary.lines.length > 0 && !detailsInput.value.trim()) {
-    detailsInput.value = `${summary.lines.join(", ")} (Est. ${formatMoney(summary.total)})`;
+
+  const summaryBox = document.createElement("div");
+  summaryBox.className = "nsb-order-summary";
+
+  const summaryTitle = document.createElement("strong");
+  summaryTitle.textContent = "Saved Basket Summary (Read-Only):";
+  summaryBox.appendChild(summaryTitle);
+
+  const summaryList = document.createElement("ul");
+  if (summary.lines.length === 0) {
+    const emptyLi = document.createElement("li");
+    emptyLi.textContent = "No items saved in basket yet.";
+    summaryList.appendChild(emptyLi);
+  } else {
+    for (const line of summary.lines) {
+      const li = document.createElement("li");
+      li.textContent = line;
+      summaryList.appendChild(li);
+    }
+  }
+
+  const summaryTotal = document.createElement("p");
+  summaryTotal.innerHTML = `<strong>Estimated Total:</strong> ${formatMoney(summary.total)}`;
+
+  summaryBox.append(summaryList, summaryTotal);
+  detailsInput.insertAdjacentElement("beforebegin", summaryBox);
   }
 
   const statusBox = document.createElement("p");
