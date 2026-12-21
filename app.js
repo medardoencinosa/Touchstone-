@@ -259,7 +259,7 @@ function initContactForm() {
 
   summaryBox.append(summaryList, summaryTotal);
   detailsInput.insertAdjacentElement("beforebegin", summaryBox);
-  }
+  
 
   const statusBox = document.createElement("p");
   statusBox.setAttribute("role", "status");
