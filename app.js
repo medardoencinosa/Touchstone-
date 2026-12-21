@@ -17,6 +17,8 @@ const MENU_ITEMS = [
   { id: "pastry-box", name: "Commuter Pastry Box (10)", category: "cakes", price: 36.0 }
 ];
 
+const MENU_BY_ID = Object.fromEntries(MENU_ITEMS.map((item) => [item.id, item]));
+
 function loadJSON(key, fallback) {
   try {
     const raw = localStorage.getItem(key);
@@ -50,127 +52,101 @@ function getBasketSummary(basket) {
   return { count, total, lines };
 }
 
-function renderBasketWidget(container, basket, onChange) {
+function renderBasketSummaryBar(container, basket, onClear) {
   const { count, total, lines } = getBasketSummary(basket);
   container.innerHTML = "";
 
-  const heading = document.createElement("h3");
-  heading.textContent = `Pre-Order Basket (${count})`;
+  const title = document.createElement("strong");
+  title.textContent = `Pre-Order Basket: ${count} item(s) — Estimated Total: ${formatMoney(total)}`;
 
-  const list = document.createElement("ul");
-  if (lines.length === 0) {
-    const empty = document.createElement("li");
-    empty.textContent = "No items added yet. Add items from the menu below.";
-    list.appendChild(empty);
-  } else {
-    for (const item of MENU_ITEMS) {
-      const qty = Number(basket[item.id] || 0);
-      if (qty <= 0) continue;
+  const detail = document.createElement("span");
+  detail.textContent = lines.length ? ` (${lines.join(", ")})` : " (Use + / - on any item below)";
 
-      const li = document.createElement("li");
-      li.textContent = `${item.name} (${formatMoney(item.price)}) `;
+  const clearBtn = document.createElement("button");
+  clearBtn.type = "button";
+  clearBtn.textContent = "Clear";
+  clearBtn.addEventListener("click", onClear);
+
+  const link = document.createElement("a");
+  link.href = "contact.html";
+  link.textContent = "Go to Pre-Order Form";
+
+  container.append(title, detail, " ", clearBtn, " ", link);
+}
+
+function attachListControls(basket, onUpdateQty) {
+  const rows = document.querySelectorAll("li[data-item-id]");
+
+  rows.forEach((li) => {
+    const itemId = li.getAttribute("data-item-id");
+    if (!MENU_BY_ID[itemId]) return;
+
+    let controls = li.querySelector(".nsb-qty-controls");
+    if (!controls) {
+      controls = document.createElement("span");
+      controls.className = "nsb-qty-controls";
 
       const minusBtn = document.createElement("button");
       minusBtn.type = "button";
       minusBtn.textContent = "-";
-      minusBtn.addEventListener("click", () => onChange(item.id, qty - 1));
+      minusBtn.setAttribute("aria-label", `Decrease ${MENU_BY_ID[itemId].name}`);
 
-      const qtySpan = document.createElement("strong");
-      qtySpan.textContent = ` ${qty} `;
+      const qtyText = document.createElement("strong");
+      qtyText.className = "nsb-qty-value";
 
       const plusBtn = document.createElement("button");
       plusBtn.type = "button";
       plusBtn.textContent = "+";
-      plusBtn.addEventListener("click", () => onChange(item.id, qty + 1));
+      plusBtn.setAttribute("aria-label", `Increase ${MENU_BY_ID[itemId].name}`);
 
-      li.append(minusBtn, qtySpan, plusBtn);
-      list.appendChild(li);
+      minusBtn.addEventListener("click", () => {
+        const current = Number(basket[itemId] || 0);
+        onUpdateQty(itemId, current - 1);
+      });
+
+      plusBtn.addEventListener("click", () => {
+        const current = Number(basket[itemId] || 0);
+        onUpdateQty(itemId, current + 1);
+      });
+
+      controls.append(" ", minusBtn, " ", qtyText, " ", plusBtn);
+      li.appendChild(controls);
     }
-  }
 
-  const subtotal = document.createElement("p");
-  subtotal.innerHTML = `<strong>Estimated Subtotal:</strong> ${formatMoney(total)}`;
-
-  const clearBtn = document.createElement("button");
-  clearBtn.type = "button";
-  clearBtn.textContent = "Clear Basket";
-  clearBtn.addEventListener("click", () => onChange(null, 0));
-
-  const goForm = document.createElement("a");
-  goForm.href = "contact.html";
-  goForm.textContent = "Continue to Pre-Order Form";
-
-  container.append(heading, list, subtotal, clearBtn, " ", goForm);
+    const qtyValueEl = controls.querySelector(".nsb-qty-value");
+    if (qtyValueEl) {
+      qtyValueEl.textContent = String(Number(basket[itemId] || 0));
+    }
+  });
 }
 
 function initProductsFeature() {
-  const menuRoot = document.querySelector("[data-menu-interactive]");
-  if (!menuRoot) return;
+  const summaryRoot = document.querySelector("[data-menu-interactive]");
+  const hasListItems = document.querySelector("li[data-item-id]");
+  if (!summaryRoot && !hasListItems) return;
 
   let basket = loadJSON(STORAGE_KEYS.basket, {});
-  let activeCategory = "all";
 
-  const filterBar = document.createElement("div");
-  const categories = [
-    ["all", "All"],
-    ["breads", "Breads"],
-    ["pastries", "Pastries"],
-    ["cakes", "Cakes & Boxes"]
-  ];
-
-  const basketBox = document.createElement("aside");
-  const cardsWrap = document.createElement("div");
-
-  function updateBasket(itemId, nextQty) {
-    if (itemId === null) {
-      basket = {};
-    } else if (nextQty <= 0) {
-      delete basket[itemId];
-    } else {
-      basket[itemId] = nextQty;
-    }
+  function syncUI() {
     saveJSON(STORAGE_KEYS.basket, basket);
-    renderBasketWidget(basketBox, basket, updateBasket);
-  }
+    attachListControls(basket, (itemId, nextQty) => {
+      if (nextQty <= 0) {
+        delete basket[itemId];
+      } else {
+        basket[itemId] = nextQty;
+      }
+      syncUI();
+    });
 
-  function renderCards() {
-    cardsWrap.innerHTML = "";
-    const filtered = MENU_ITEMS.filter(
-      (item) => activeCategory === "all" || item.category === activeCategory
-    );
-
-    for (const item of filtered) {
-      const card = document.createElement("article");
-      const title = document.createElement("h4");
-      title.textContent = `${item.name} — ${formatMoney(item.price)}`;
-
-      const addBtn = document.createElement("button");
-      addBtn.type = "button";
-      addBtn.textContent = "Add to Pre-Order";
-      addBtn.addEventListener("click", () => {
-        const current = Number(basket[item.id] || 0);
-        updateBasket(item.id, current + 1);
+    if (summaryRoot) {
+      renderBasketSummaryBar(summaryRoot, basket, () => {
+        basket = {};
+        syncUI();
       });
-
-      card.append(title, addBtn);
-      cardsWrap.appendChild(card);
     }
   }
 
-  for (const [value, label] of categories) {
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.textContent = label;
-    btn.addEventListener("click", () => {
-      activeCategory = value;
-      renderCards();
-    });
-    filterBar.appendChild(btn);
-  }
-
-  menuRoot.append(filterBar, basketBox, cardsWrap);
-  renderCards();
-  renderBasketWidget(basketBox, basket, updateBasket);
+  syncUI();
 }
 
 function setFieldError(input, message) {
@@ -195,16 +171,14 @@ function validateContactForm(form) {
 
   let valid = true;
 
-  const nameVal = nameInput.value.trim();
-  if (nameVal.length < 2) {
+  if (nameInput.value.trim().length < 2) {
     setFieldError(nameInput, "Please enter your full name (at least 2 characters).");
     valid = false;
   } else {
     setFieldError(nameInput, "");
   }
 
-  const emailVal = emailInput.value.trim();
-  const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailVal);
+  const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailInput.value.trim());
   if (!emailOk) {
     setFieldError(emailInput, "Please enter a valid email address (for example, name@example.com).");
     valid = false;
@@ -226,8 +200,7 @@ function validateContactForm(form) {
     setFieldError(dateInput, "");
   }
 
-  const detailsVal = detailsInput.value.trim();
-  if (detailsVal.length < 5) {
+  if (detailsInput.value.trim().length < 5) {
     setFieldError(detailsInput, "Please include at least 5 characters describing your items or question.");
     valid = false;
   } else {
@@ -238,8 +211,8 @@ function validateContactForm(form) {
 }
 
 function initContactForm() {
-  const form = document.querySelector("form[action='#']");
-  if (!form) return;
+  const form = document.querySelector("form");
+  if (!form || !form.querySelector("#customer-name")) return;
 
   form.setAttribute("novalidate", "true");
 
