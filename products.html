@@ -1,142 +1,75 @@
-<!DOCTYPE html> 
-
-<html lang="en"> 
-
-<head> 
-
-  <meta charset="UTF-8"> 
-
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"> 
-
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="stylesheet" href="styles.css">
+  <title>North Star Bakery | Products</title>
+</head>
+<body>
+  <header>
+    <img src="bakery-logo_c.png" alt="North Star Bakery circular emblem featuring a wheat stalk and star" width="120" height="120">
+    <h1>Our Baked Goods</h1>
+    <p>Explore our daily menu of hearth breads, pastries, and celebration cakes.</p>
+    <nav aria-label="Main Navigation">
+      <ul>
+        <li><a href="index.html">Home</a></li>
+        <li><a href="products.html">Products</a></li>
+        <li><a href="about.html">About Us</a></li>
+        <li><a href="contact.html">Contact & Pre-Orders</a></li>
+      </ul>
+    </nav>
+  </header>
 
-  <title>North Star Bakery | Products</title> 
-
-</head> 
-
-<body> 
-
-  <header> 
-
-    <img src="bakery-logo_c.png" alt="North Star Bakery circular emblem featuring a wheat stalk and star" width="120" height="120"> 
-
-    <h1>Our Baked Goods</h1> 
-
-    <p>Explore our daily menu of hearth breads, pastries, and celebration cakes.</p> 
-
-    <nav aria-label="Main Navigation"> 
-
-      <ul> 
-
-        <li><a href="index.html">Home</a></li> 
-
-        <li><a href="products.html">Products</a></li> 
-
-        <li><a href="about.html">About Us</a></li> 
-
-        <li><a href="contact.html">Contact &amp; Pre-Orders</a></li> 
-
-      </ul> 
-
-    </nav> 
-
-  </header> 
-
- 
-
-  <main> 
-
+  <main>
     <div data-menu-interactive></div>
-    
-    <section aria-labelledby="signature-heading"> 
 
-      <h2 id="signature-heading">House Specialty</h2> 
+    <section aria-labelledby="signature-heading">
+      <h2 id="signature-heading">House Specialty</h2>
+      <figure>
+        <img src="bakery-signature-loaf_c.png" alt="Crusty round Country Star Sourdough loaf scored with a star pattern on a wooden board" width="700" height="460">
+        <figcaption>Our Signature Country Star Sourdough Loaf ($8.50) — fermented for 24 hours with organic stone-ground wheat.</figcaption>
+      </figure>
+    </section>
 
-      <figure> 
+    <section aria-labelledby="breads-heading">
+      <h2 id="breads-heading">Artisan Hearth Breads</h2>
+      <img src="bakery-bread_c.png" alt="Assortment of freshly baked baguettes, seeded loaves, and country boules cooling on bakery racks" width="700" height="460">
+      <ul>
+        <li data-item-id="sourdough"><strong>Country Star Sourdough ($8.50):</strong> Classic tangy boule with a caramelized crust.</li>
+        <li data-item-id="multigrain"><strong>Seeded Multigrain Loaf ($9.00):</strong> Packed with sunflower, flax, and toasted sesame seeds.</li>
+        <li data-item-id="baguette"><strong>Traditional French Baguette ($4.50):</strong> Crisp golden crust with an airy, chewy interior.</li>
+        <li data-item-id="focaccia"><strong>Rosemary Olive Oil Focaccia ($7.50 – $14.00):</strong> Available by the generous square or half-sheet pan.</li>
+      </ul>
+    </section>
 
-        <img src="bakery-signature-loaf_c.png" alt="Crusty round Country Star Sourdough loaf scored with a star pattern on a wooden board" width="700" height="460"> 
+    <section aria-labelledby="pastries-heading">
+      <h2 id="pastries-heading">Morning Pastries</h2>
+      <ul>
+        <li data-item-id="croissant"><strong>All-Butter Croissant ($4.25):</strong> 27 flaky layers made with cultured local butter.</li>
+        <li data-item-id="pain-chocolat"><strong>Dark Chocolate Pain au Chocolat ($4.75):</strong> Filled with two batons of 70% dark chocolate.</li>
+        <li data-item-id="cardamom-bun"><strong>Cardamom Morning Bun ($4.50):</strong> Rolled in aromatic cardamom sugar and orange zest.</li>
+        <li data-item-id="berry-danish"><strong>Seasonal Berry Danish ($5.00):</strong> Flaky pastry filled with vanilla bean custard and local berries.</li>
+      </ul>
+    </section>
 
-        <figcaption>Our Signature Country Star Sourdough Loaf ($8.50) — fermented for 24 hours with organic stone-ground wheat.</figcaption> 
+    <section aria-labelledby="cakes-heading">
+      <h2 id="cakes-heading">Celebration Cakes & Event Platters</h2>
+      <p>All cakes and catering boxes require at least 48 hours advance notice. No online payment is required today—submit your details on our pre-order form and we will confirm availability.</p>
+      <ul>
+        <li data-item-id="cake-6"><strong>6-Inch Round Layer Cake ($38.00 – $48.00):</strong> Serves 8 to 10 guests; available in Vanilla Bean, Chocolate Fudge, or Lemon Berry.</li>
+        <li data-item-id="cake-9"><strong>9-Inch Round Layer Cake ($55.00 – $70.00):</strong> Serves 16 to 20 guests with custom inscription options.</li>
+        <li data-item-id="pastry-box"><strong>Commuter Pastry Box ($36.00 – $45.00):</strong> Assortment of 10 morning pastries ideal for office meetings and family brunches.</li>
+      </ul>
+      <p><a href="contact.html">Submit a Pre-Order Request</a></p>
+    </section>
+  </main>
 
-      </figure> 
-
-    </section> 
-
- 
-
-    <section aria-labelledby="breads-heading"> 
-
-      <h2 id="breads-heading">Artisan Hearth Breads</h2> 
-
-      <img src="bakery-bread_c.png" alt="Assortment of freshly baked baguettes, seeded loaves, and country boules cooling on bakery racks" width="700" height="460"> 
-
-      <ul> 
-
-        <li><strong>Country Star Sourdough ($8.50):</strong> Classic tangy boule with a caramelized crust.</li> 
-
-        <li><strong>Seeded Multigrain Loaf ($9.00):</strong> Packed with sunflower, flax, and toasted sesame seeds.</li> 
-
-        <li><strong>Traditional French Baguette ($4.50):</strong> Crisp golden crust with an airy, chewy interior.</li> 
-
-        <li><strong>Rosemary Olive Oil Focaccia ($7.50 – $14.00):</strong> Available by the generous square or half-sheet pan.</li> 
-
-      </ul> 
-
-    </section> 
-
- 
-
-    <section aria-labelledby="pastries-heading"> 
-
-      <h2 id="pastries-heading">Morning Pastries</h2> 
-
-      <ul> 
-
-        <li><strong>All-Butter Croissant ($4.25):</strong> 27 flaky layers made with cultured local butter.</li> 
-
-        <li><strong>Dark Chocolate Pain au Chocolat ($4.75):</strong> Filled with two batons of 70% dark chocolate.</li> 
-
-        <li><strong>Cardamom Morning Bun ($4.50):</strong> Rolled in aromatic cardamom sugar and orange zest.</li> 
-
-        <li><strong>Seasonal Berry Danish ($5.00):</strong> Flaky pastry filled with vanilla bean custard and local berries.</li> 
-
-      </ul> 
-
-    </section> 
-
- 
-
-    <section aria-labelledby="cakes-heading"> 
-
-      <h2 id="cakes-heading">Celebration Cakes &amp; Event Platters</h2> 
-
-      <p>All cakes and catering boxes require at least 48 hours advance notice. No online payment is required today—submit your details on our pre-order form and we will confirm availability.</p> 
-
-      <ul> 
-
-        <li><strong>6-Inch Round Layer Cake ($38.00 – $48.00):</strong> Serves 8 to 10 guests; available in Vanilla Bean, Chocolate Fudge, or Lemon Berry.</li> 
-
-        <li><strong>9-Inch Round Layer Cake ($55.00 – $70.00):</strong> Serves 16 to 20 guests with custom inscription options.</li> 
-
-        <li><strong>Commuter Pastry Box ($36.00 – $45.00):</strong> Assortment of 10 morning pastries ideal for office meetings and family brunches.</li> 
-
-      </ul> 
-
-      <p><a href="contact.html">Submit a Pre-Order Request</a></p> 
-
-    </section> 
-
-  </main> 
-
- <footer>
-   
-    <p>&copy; 2026 North Star Bakery. Handmade daily at 412 Maple Avenue.</p>
-   
+  <footer>
+    <p>© 2026 North Star Bakery. Handmade daily at 412 Maple Avenue.</p>
     <p><a href="contact.html">Place a Pre-Order or Ask a Question</a></p>
   </footer>
-  
+
   <script src="app.js" defer></script>
-  
 </body>
-  
 </html>
