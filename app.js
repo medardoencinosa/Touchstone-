@@ -92,4 +92,193 @@ function attachListControls(basket, onUpdateQty) {
       const minusBtn = document.createElement("button");
       minusBtn.type = "button";
       minusBtn.textContent = "-";
-      minusBtn.setAttribute("
+      minusBtn.setAttribute("aria-label", `Decrease ${MENU_BY_ID[itemId].name}`);
+
+      const qtyText = document.createElement("strong");
+      qtyText.className = "nsb-qty-value";
+
+      const plusBtn = document.createElement("button");
+      plusBtn.type = "button";
+      plusBtn.textContent = "+";
+      plusBtn.setAttribute("aria-label", `Increase ${MENU_BY_ID[itemId].name}`);
+
+      minusBtn.addEventListener("click", () => {
+        const current = Number(basket[itemId] || 0);
+        onUpdateQty(itemId, current - 1);
+      });
+
+      plusBtn.addEventListener("click", () => {
+        const current = Number(basket[itemId] || 0);
+        onUpdateQty(itemId, current + 1);
+      });
+
+      controls.append(" ", minusBtn, " ", qtyText, " ", plusBtn);
+      li.appendChild(controls);
+    }
+
+    const qtyValueEl = controls.querySelector(".nsb-qty-value");
+    if (qtyValueEl) {
+      qtyValueEl.textContent = String(Number(basket[itemId] || 0));
+    }
+  });
+}
+
+function initProductsFeature() {
+  const summaryRoot = document.querySelector("[data-menu-interactive]");
+  const hasListItems = document.querySelector("li[data-item-id]");
+  if (!summaryRoot && !hasListItems) return;
+
+  let basket = loadJSON(STORAGE_KEYS.basket, {});
+
+  function syncUI() {
+    saveJSON(STORAGE_KEYS.basket, basket);
+    attachListControls(basket, (itemId, nextQty) => {
+      if (nextQty <= 0) {
+        delete basket[itemId];
+      } else {
+        basket[itemId] = nextQty;
+      }
+      syncUI();
+    });
+
+    if (summaryRoot) {
+      renderBasketSummaryBar(summaryRoot, basket, () => {
+        basket = {};
+        syncUI();
+      });
+    }
+  }
+
+  syncUI();
+}
+
+function setFieldError(input, message) {
+  let errorEl = input.parentElement.querySelector(`[data-error-for="${input.id}"]`);
+  if (!errorEl) {
+    errorEl = document.createElement("small");
+    errorEl.setAttribute("data-error-for", input.id);
+    errorEl.style.color = "#9b1c1c";
+    errorEl.style.display = "block";
+    input.insertAdjacentElement("afterend", errorEl);
+  }
+  errorEl.textContent = message;
+  input.setAttribute("aria-invalid", message ? "true" : "false");
+}
+
+function validateContactForm(form) {
+  const nameInput = form.querySelector("#customer-name");
+  const emailInput = form.querySelector("#customer-email");
+  const typeSelect = form.querySelector("#request-type");
+  const dateInput = form.querySelector("#pickup-date");
+
+  let valid = true;
+
+  if (nameInput.value.trim().length < 2) {
+    setFieldError(nameInput, "Please enter your full name (at least 2 characters).");
+    valid = false;
+  } else {
+    setFieldError(nameInput, "");
+  }
+
+  const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailInput.value.trim());
+  if (!emailOk) {
+    setFieldError(emailInput, "Please enter a valid email address (for example, name@example.com).");
+    valid = false;
+  } else {
+    setFieldError(emailInput, "");
+  }
+
+  if (!typeSelect.value) {
+    setFieldError(typeSelect, "Please select a request type.");
+    valid = false;
+  } else {
+    setFieldError(typeSelect, "");
+  }
+
+  if (!dateInput.value) {
+    setFieldError(dateInput, "Please choose a preferred pickup date.");
+    valid = false;
+  } else {
+    setFieldError(dateInput, "");
+  }
+
+  return valid;
+}
+
+function initContactForm() {
+  const form = document.querySelector("form");
+  if (!form || !form.querySelector("#customer-name")) return;
+
+  form.setAttribute("novalidate", "true");
+
+  const nameInput = form.querySelector("#customer-name");
+  const emailInput = form.querySelector("#customer-email");
+  const typeSelect = form.querySelector("#request-type");
+  const summaryRoot = form.querySelector("#order-summary-root");
+
+  const savedPrefs = loadJSON(STORAGE_KEYS.prefs, null);
+  if (savedPrefs) {
+    if (savedPrefs.name && !nameInput.value) nameInput.value = savedPrefs.name;
+    if (savedPrefs.email && !emailInput.value) emailInput.value = savedPrefs.email;
+    if (savedPrefs.requestType && !typeSelect.value) typeSelect.value = savedPrefs.requestType;
+  }
+
+  const basket = loadJSON(STORAGE_KEYS.basket, {});
+  const summary = getBasketSummary(basket);
+
+  const summaryBox = document.createElement("div");
+  summaryBox.className = "nsb-order-summary";
+
+  const summaryTitle = document.createElement("strong");
+  summaryTitle.textContent = "Saved Basket Summary (Read-Only):";
+  summaryBox.appendChild(summaryTitle);
+
+  const summaryList = document.createElement("ul");
+  if (summary.lines.length === 0) {
+    const emptyLi = document.createElement("li");
+    emptyLi.textContent = "No items saved in basket yet.";
+    summaryList.appendChild(emptyLi);
+  } else {
+    for (const line of summary.lines) {
+      const li = document.createElement("li");
+      li.textContent = line;
+      summaryList.appendChild(li);
+    }
+  }
+
+  const summaryTotal = document.createElement("p");
+  summaryTotal.innerHTML = `<strong>Estimated Total:</strong> ${formatMoney(summary.total)}`;
+
+  summaryBox.append(summaryList, summaryTotal);
+
+  if (summaryRoot) {
+    summaryRoot.appendChild(summaryBox);
+  } else {
+    form.appendChild(summaryBox);
+  }
+
+  const statusBox = document.createElement("p");
+  statusBox.setAttribute("role", "status");
+  form.appendChild(statusBox);
+
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    if (!validateContactForm(form)) {
+      statusBox.textContent = "Please fix the highlighted fields above before submitting.";
+      return;
+    }
+
+    saveJSON(STORAGE_KEYS.prefs, {
+      name: nameInput.value.trim(),
+      email: emailInput.value.trim(),
+      requestType: typeSelect.value
+    });
+
+    statusBox.textContent = "Pre-order details validated and saved locally. Your preferences will be remembered next time.";
+  });
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  initProductsFeature();
+  initContactForm();
+});
